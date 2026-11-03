@@ -28,8 +28,7 @@
 
 The single binary launches the GTK 3 GUI with no arguments and
 drops into the CLI when given any subcommand or `--cli`.  The
-tour below walks the seven operational tabs on the worked
-3-condition example fixture (`Mix1 / Mix2 / Mix3 × Frac1 /
+tour below walks the seven operational tabs on the 3-condition example data (`Mix1 / Mix2 / Mix3 × Frac1 /
 Frac2 / Total × 2 reps`, 205 545 transcripts).
 
 ### 1 Data tab: load counts + annotation
@@ -37,8 +36,7 @@ Frac2 / Total × 2 reps`, 205 545 transcripts).
 Drop the two TSVs into the path entries (or use the Browse
 dialogs).  Hit Load and the counts file is parsed in ≈ 95 ms cold
 (`~80 ms warm via the on-disk parsed-input cache, written
-beside the TSV as `<file>.ffxdcache`).  A determinate
-byte-progress bar and a working Cancel button cover any large
+beside the TSV as `<file>.ffxdcache`).  A byte-progress bar and a Cancel button cover any large
 load.
 
 <p align="center">
@@ -334,7 +332,7 @@ inflated by the share it absorbed.  In practice:
 - a transcript's change between conditions carries a common offset when
   the absorption differs between them, so read each change against the
   distribution of all transcripts' changes;
-- the tests take the estimated proportions as given: a p-value is evidence
+- the tests take the estimated proportions: a p-value is evidence
   of a difference between the estimates, not proof of a difference in the
   true proportions, so confirm calls by an independent method.
 
@@ -388,8 +386,7 @@ people:
    the graphical interface at all and requires nothing beyond the C
    library.
 
-On a Linux host with no GTK 3 the GUI capable build stops immediately
-and says so, naming the headless build. If you are installing on a
+On a Linux host with no GTK 3 the GUI capable build stops immediately naming the headless build. If you are installing on a
 cluster or in a container, take the static CLI and skip GTK entirely.
 
 ### Linux: what is actually required
@@ -605,7 +602,7 @@ console at all. That is why the two are separate files.
 For a system-wide install with an uninstaller and the option of
 putting FracFixD on PATH, take the installer from the same folder
 instead, `FracFixD-2.1.2-windows-x86_64-setup.exe`.  It installs
-the same files the ZIP holds.
+the same files the ZIP contains.
 
 ### Platforms the release was tested on
 
@@ -662,11 +659,10 @@ sounds: the correction step fits one set of recovery coefficients per
 replicate across all transcripts, so a planted set that is unbalanced
 drags every other transcript's estimate along with it.
 
-Eight files land in `fracfixd-demo/`: the two inputs, the corrected
+Eight files are written into `fracfixd-demo/`: the two inputs, the corrected
 `proportions.tsv`, a per-replicate `qc-report.tsv`, the per-transcript
 `diffprop.tsv`, two SVG plots, and a `README.txt` that explains every
-output column and repeats the three commands so the folder still makes
-sense when you come back to it.
+output column and repeats the three commands.
 
 Useful variations:
 
@@ -681,7 +677,7 @@ fracfixd demo --outdir /tmp/scratch
 fracfixd demo --test glm
 ```
 
-The last one is worth running.  The default `wald` route is a
+The default `wald` route is a
 beta-binomial with an overdispersion parameter and calls 30 of the 300
 transcripts; `glm` is a plain binomial and calls 106.  The extra hits
 are not a discovery, they are the binomial refusing to believe that
@@ -693,23 +689,17 @@ default.
 GUI users get the same run from the **Use demo data** button on the Data
 tab.  It writes the dataset to `fracfixd-demo` in your home folder, loads
 it, and fills in every parameter, leaving two buttons to press: **Run
-FracFix**, then **Run DiffProp**.  Those two clicks are not laziness on
-our part.  The pipeline has two stages for a reason, and watching the
-correction complete before the test begins is the shortest way to see
+FracFix**, then **Run DiffProp**.  Those two extra clicks are because the pipeline has two stages, which is for a reason. Watching the
+correction complete before the test begins is the best way to see
 why.
 
 The GUI and the CLI read the same parameters from the same place in the
-source, so on one machine both produce a byte-identical `diffprop.tsv`.
-This is worth a sentence because it is not automatic: the annotation
-reader returns conditions and fractions in alphabetical order, so a GUI
-that simply took the first of each would run KO against WT on the
-monosome, and report the mirror image of a different comparison without
-complaining.
+source, so on one machine both produce an identical `diffprop.tsv`.
 
-Across machines the file is not byte-identical, and the demo prints the
+Across machines the file may not be identical entirely, and the demo prints the
 number it is safe to compare instead.  The beta-binomial backend
 evaluates its special functions at D's `real` precision, which the
-hardware defines: 64 mantissa bits on x86, 53 on ARM.  The demo pins
+*hardware* defines: 64 mantissa bits on x86, 53 on ARM.  The demo uses
 `--bb-step-rule deterministic`, which runs them in `double` throughout
 and removes almost all of that difference, but not the last digit of
 the six the output carries.  The Linux and macOS builds of this release
@@ -823,10 +813,7 @@ global weights, with the unobserved weight, which is FracFixR's `Lost`
 column.  Since v2.1.2 a fourth block refits each replicate at the
 run's `--st1` and each upper edge 0.90, 0.95, 0.97, 0.98, 0.99, 0.995
 and 0.999, plus the run's own `--st2`, and lists the training rows and
-the unobserved weight at each.  A weight that moves with the window is
-not identified by the data; one that does not move is consistent with
-A3 but does not prove it.  The refits cost one normalisation per edge
-and are made only when the report is asked for.  A fifth block ends the report
+the unobserved weight at each. A fifth block ends the report
 with the note of [*What the estimates mean*](#what-the-estimates-mean).
 
 See `fracfixd help diffprop` for the full flag inventory
@@ -837,30 +824,29 @@ FDR, shrinkage, permutation, QC, output formatting, logging).
 
 ## Known limitations
 
-These are documented up front so you can decide whether FracFixD
+These are documented upfront so you can decide whether FracFixD
 fits your workflow.
 
 - **The model's own limits.** See [*What the estimates mean*](#what-the-estimates-mean): the unobserved weight is identified only under assumption A3, which the data cannot confirm.
 - **x86_64 only on Linux and Windows; arm64 only on macOS.**
   Linux/macOS arm64 (Linux on Apple Silicon, Raspberry Pi, etc.)
-  and x86_64 macOS (Intel Macs) are planned for follow-up
+  and x86_64 macOS (Intel Macs) may be planned for follow-up
   releases.
 - **The Windows packages are not code-signed.**  The release
-  ships a portable ZIP and an Inno Setup installer, and neither
-  carries an Authenticode signature, so Windows SmartScreen may
+  ships a portable ZIP and an Inno Setup installer, these do not carry an Authenticode signature, so Windows SmartScreen may
   flag either on first launch (click "More info", then "Run
   anyway").
 - **`--bb-step-rule deterministic` ships EXPERIMENTAL.**  On the
-  N=1000 dev fixture it reaches log₂FC Spearman 0.98 (vs the
+  N=1000 development data it reaches log₂FC Spearman 0.98 (vs the
   classic 0.99+ target), the residual gap is a small number of
   φ-boundary transcripts where the deterministic kernel finds a
   legitimately different (often better) MLE than classic.
-  Default classic mode is the recommended setting.
+  Default classic mode *is* the recommended setting.
 - **The Linux GUI build needs GTK 3 even in CLI mode.**  The
   toolkit is loaded while the process starts, before any argument
   is read, so `fracfixd --cli` and even `fracfixd --version` need
   GTK 3 present.  On a host without it the binary stops at once
-  and names the headless build.  Use
+  and names the headless build. Use
   `fracfixd-cli-linux-x86_64-static` on servers and clusters: it
   has no GTK dependency and no BLAS dependency.  See
   [*Install*](#install).
@@ -870,12 +856,11 @@ fits your workflow.
   console to write to.  `fracfixd.exe --cli --version` therefore
   appears to do nothing when typed at a prompt.  Redirection is
   unaffected, so `fracfixd.exe --cli --version > out.txt` fills
-  the file as expected, which is worth knowing because it
-  otherwise looks inconsistent.  Use `fracfixd-cli.exe` for
+  the file as expected. Use `fracfixd-cli.exe` for
   interactive command line work.
 - **Linux binaries need glibc 2.34 or later.**  RHEL 8 and
   Ubuntu 20.04 are below the floor and require a build from
-  source.
+  source. We will monitor requests for this.
 - **No Hi-C / multi-omic extensions.**  FracFixD is single-purpose:
   compositional fractional fixup + differential-proportion
   testing.  Other tools cover the steps around it: salmon or

@@ -19,9 +19,8 @@ reproduced exactly outside the items below.
   a short note on what its proportions and weights mean, and
   `diffprop` one on what its tests mean, pairwise and with
   `--multi-cond`; `fracfixd demo` prints both, once each.  Each
-  note goes where the summary goes: the console, and the `--log`
-  file when there is one.  The QC report ends with the first note,
-  in a block of its own; the R script of `plot --r-script` carries
+  note is written into the same place as is the summary: the console, and the `--log`
+  file when there is one.  The QC report ends with the first note, the R script of `plot --r-script` carries
   the second in its header; the graphical interface shows a short
   form under the summary of each FracFix, DiffProp and Multi-Cond
   run; and `fracfixd help fracfix` and `help diffprop` gain an
