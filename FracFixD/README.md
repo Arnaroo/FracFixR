@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Arnaroo/FracFixR/releases/tag/fracfixd-v2.1.1"><img src="https://img.shields.io/badge/release-v2.1.1%20Numbat-blue" alt="release"></a>
+  <a href="https://github.com/Arnaroo/FracFixR/releases/tag/fracfixd-v2.1.2"><img src="https://img.shields.io/badge/release-v2.1.2%20Numbat-blue" alt="release"></a>
   <a href="https://doi.org/10.5281/zenodo.20234583"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20234583-blue" alt="Zenodo DOI"></a>
   <a href="https://doi.org/10.1093/bioinformatics/btaf615"><img src="https://img.shields.io/badge/Bioinformatics-btaf615-blue" alt="Bioinformatics paper"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/binaries-CC--BY--NC--ND--4.0-lightgrey" alt="binaries licence"></a>
@@ -176,7 +176,7 @@ for you.
 | **Native binary proportions format** | `--out-proportions-bin FILE.bin` writes the FFXD1BIN packed-double format; `diffprop --norm FILE.bin` parses it ~30× faster than the equivalent TSV. |
 | **Deterministic step rule for SIMD reproducibility** | `--bb-step-rule deterministic` opts the beta-binomial fitter into a basin-desensitised L-BFGS-B variant with pure-double special functions, reproducible across CPU microarchitectures and SIMD widths. |
 | **Native SVG volcano plots** | `fracfixd plot --diff FILE --out FILE.svg` renders a publication-grade volcano in SVG 1.1 (renderer-stable across librsvg, Inkscape, Firefox).  Optional `--r-script FILE.R` emits an EnhancedVolcano-style ggplot reproduction script. |
-| **Compositional QC built-in** | `--qc on|strict` runs intercept-stability + per-replicate κ(X) checks before the fits commit; `--qc-report FILE` writes a TSV diagnostic alongside the proportions, including each replicate's recovery ratios and global weights. |
+| **Compositional QC built-in** | `--qc on|strict` runs intercept-stability + per-replicate κ(X) checks before the fits commit; `--qc-report FILE` writes a TSV diagnostic alongside the proportions, including each replicate's recovery ratios and global weights, and its unobserved weight refitted over several upper edges of the training window. |
 | **No telemetry, no cloud, no account** | FracFixD is a desktop / CLI application.  It does not phone home.  All inputs and outputs are local files. |
 
 FracFixR remains the **reference** implementation and the open-
@@ -301,6 +301,53 @@ The reference R outputs are produced from a fresh
 `devtools::install_github("Arnaroo/FracFixR/CRAN")` per equivalence
 run so the harness *notices* if upstream FracFixR changes its
 behaviour.
+
+---
+
+## What the estimates mean
+
+FracFixD fits the FracFixR model, and its results mean what that model
+allows.  Every proportion, weight and test rests on three assumptions,
+stated in full in Supplementary Note S1 of the FracFixD paper:
+
+- **A1, uniform recovery.**  Each library recovers every transcript in the
+  same proportion as the Total does.  A bias that depends on the
+  transcript, its length for instance, cancels when every library shares
+  it; one that differs between libraries breaks A1.
+- **A2, one composition per condition.**  The replicates of a condition
+  share the composition that its pooled Total measures.
+- **A3, the identifying condition.**  Across the training transcripts, a
+  transcript's amount in the unobserved fraction is uncorrelated with its
+  amount in each sequenced fraction.
+
+A3 cannot be confirmed from these libraries.  Unobserved material whose
+composition resembles the sequenced fractions cannot be told from material
+lost from them in handling, and it is attributed to them.  Where A3 fails,
+the unobserved weight is understated (on the one real dataset where it is
+known, by a factor of three to nine), and each fraction's proportions are
+inflated by the share it absorbed.  In practice:
+
+- read the unobserved weight as a lower bound;
+- comparisons between transcripts within one fraction of one sample are
+  unaffected, since an error in a recovery ratio scales every transcript's
+  proportion in that fraction alike;
+- a transcript's change between conditions carries a common offset when
+  the absorption differs between them, so read each change against the
+  distribution of all transcripts' changes;
+- the tests take the estimated proportions as given: a p-value is evidence
+  of a difference between the estimates, not proof of a difference in the
+  true proportions, so confirm calls by an independent method.
+
+The fourth block of the QC report (`--qc-report`) refits each replicate
+over several upper edges of the training window.  An unobserved weight
+that moves with the window shows A3 failing; one that does not move is
+consistent with A3 but does not prove it.  Spike-in RNA added in known
+amounts relative to each library's input, or a sequenced unobserved
+fraction, removes the dependence on A3.
+
+FracFixD prints a short form of this note after every `fracfix` and
+`diffprop` run, writes it at the end of the QC report and in the header of
+the generated R script, and shows it in the graphical interface.
 
 ---
 
@@ -454,14 +501,14 @@ A native arm64 `.dmg` is shipped alongside the Linux binaries:
 
 ```bash
 # Download the .dmg
-curl -fsSL https://github.com/Arnaroo/FracFixR/raw/main/FracFixD/bin/FracFixD-2.1.1-macos-arm64.dmg \
-     -o FracFixD-2.1.1-macos-arm64.dmg
+curl -fsSL https://github.com/Arnaroo/FracFixR/raw/main/FracFixD/bin/FracFixD-2.1.2-macos-arm64.dmg \
+     -o FracFixD-2.1.2-macos-arm64.dmg
 
 # Verify (compare against SHA256SUMS)
-shasum -a 256 FracFixD-2.1.1-macos-arm64.dmg
+shasum -a 256 FracFixD-2.1.2-macos-arm64.dmg
 
 # Mount + install
-open FracFixD-2.1.1-macos-arm64.dmg
+open FracFixD-2.1.2-macos-arm64.dmg
 # Drag FracFixD.app into the Applications symlink.
 ```
 
@@ -475,7 +522,7 @@ xattr -dr com.apple.quarantine /Applications/FracFixD.app
 ```
 
 For CLI and pipeline use, a relocatable tarball is also shipped:
-`fracfixd-2.1.1-macos-arm64.tar.gz`.  Extract and call
+`fracfixd-2.1.2-macos-arm64.tar.gz`.  Extract and call
 `./fracfixd-macos/bin/fracfixd-launcher.sh --cli ...` from any
 location.
 
@@ -531,14 +578,14 @@ macOS artefacts:
 
 ```powershell
 # PowerShell download the ZIP
-Invoke-WebRequest -Uri https://github.com/Arnaroo/FracFixR/raw/main/FracFixD/bin/fracfixd-v2.1.1-windows-x86_64.zip `
-    -OutFile fracfixd-v2.1.1-windows-x86_64.zip
+Invoke-WebRequest -Uri https://github.com/Arnaroo/FracFixR/raw/main/FracFixD/bin/fracfixd-v2.1.2-windows-x86_64.zip `
+    -OutFile fracfixd-v2.1.2-windows-x86_64.zip
 
 # Verify (compare against SHA256SUMS in the same folder)
-Get-FileHash fracfixd-v2.1.1-windows-x86_64.zip -Algorithm SHA256
+Get-FileHash fracfixd-v2.1.2-windows-x86_64.zip -Algorithm SHA256
 
 # Extract anywhere and double-click `fracfixd-windows\fracfixd.exe`
-Expand-Archive fracfixd-v2.1.1-windows-x86_64.zip -DestinationPath .
+Expand-Archive fracfixd-v2.1.2-windows-x86_64.zip -DestinationPath .
 .\fracfixd-windows\fracfixd-cli.exe --version
 ```
 
@@ -555,11 +602,10 @@ host. `fracfixd.exe` opens the graphical interface and writes nothing
 to a console, because Windows gives a graphical subsystem program no
 console at all. That is why the two are separate files.
 
-For users who prefer a system-wide install with PATH
-integration and an uninstaller, the source-build tooling also
-produces an Inno Setup `.exe` installer.  Source-tree access
-and build tooling are provided by request (see
-[*Source code*](#source-code)).
+For a system-wide install with an uninstaller and the option of
+putting FracFixD on PATH, take the installer from the same folder
+instead, `FracFixD-2.1.2-windows-x86_64-setup.exe`.  It installs
+the same files the ZIP holds.
 
 ### Platforms the release was tested on
 
@@ -567,7 +613,7 @@ and build tooling are provided by request (see
 |---|---|---|
 | Manjaro Linux, x86_64 | rolling, glibc 2.44 | GUI and static CLI |
 | macOS, Apple Silicon | 26.2 (Tahoe) | `.app` and tarball |
-| Windows 11, x86_64 | build 22631 | portable ZIP |
+| Windows 11, x86_64 | build 26200 | portable ZIP and installer |
 
 Every artefact is compiled with LDC 1.42.0 and DUB 1.41.0. The Linux
 binaries are built on Linux, and the macOS and Windows packages on
@@ -774,9 +820,14 @@ reported as a diagnostic and not tested against any threshold.  Since
 v2.1.1 it is computed on the training window set by `--st1` and
 `--st2`, and a third block lists each replicate's recovery ratios and
 global weights, with the unobserved weight, which is FracFixR's `Lost`
-column.  Rerunning over a few upper edges, `--st2 0.95` to `0.999`
-say, shows whether that weight is identified by the data: a weight
-that moves with the window is not.
+column.  Since v2.1.2 a fourth block refits each replicate at the
+run's `--st1` and each upper edge 0.90, 0.95, 0.97, 0.98, 0.99, 0.995
+and 0.999, plus the run's own `--st2`, and lists the training rows and
+the unobserved weight at each.  A weight that moves with the window is
+not identified by the data; one that does not move is consistent with
+A3 but does not prove it.  The refits cost one normalisation per edge
+and are made only when the report is asked for.  A fifth block ends the report
+with the note of [*What the estimates mean*](#what-the-estimates-mean).
 
 See `fracfixd help diffprop` for the full flag inventory
 (roughly 50 options grouped by purpose, including testing, dispersion,
@@ -789,15 +840,16 @@ FDR, shrinkage, permutation, QC, output formatting, logging).
 These are documented up front so you can decide whether FracFixD
 fits your workflow.
 
+- **The model's own limits.** See [*What the estimates mean*](#what-the-estimates-mean): the unobserved weight is identified only under assumption A3, which the data cannot confirm.
 - **x86_64 only on Linux and Windows; arm64 only on macOS.**
   Linux/macOS arm64 (Linux on Apple Silicon, Raspberry Pi, etc.)
   and x86_64 macOS (Intel Macs) are planned for follow-up
   releases.
-- **Windows installer is portable-ZIP only.**  A signed Inno
-  Setup `.exe` installer can be produced from the source tree;
-  the released artefact is the unsigned portable ZIP, so Windows
-  SmartScreen may flag it on first launch (click "More info"
-  then "Run anyway").
+- **The Windows packages are not code-signed.**  The release
+  ships a portable ZIP and an Inno Setup installer, and neither
+  carries an Authenticode signature, so Windows SmartScreen may
+  flag either on first launch (click "More info", then "Run
+  anyway").
 - **`--bb-step-rule deterministic` ships EXPERIMENTAL.**  On the
   N=1000 dev fixture it reaches log₂FC Spearman 0.98 (vs the
   classic 0.99+ target), the residual gap is a small number of
@@ -826,9 +878,15 @@ fits your workflow.
   source.
 - **No Hi-C / multi-omic extensions.**  FracFixD is single-purpose:
   compositional fractional fixup + differential-proportion
-  testing.  For genome or transcriptome browser visualisation pair it with
-  [VX](https://github.com/Arnaroo/VX); for full RNA-seq quant
-  pair it with salmon / kallisto upstream.
+  testing.  Other tools cover the steps around it: salmon or
+  kallisto upstream for transcript quantification;
+  [T2GD](https://github.com/Arnaroo/T2GD) to bring transcriptome
+  alignments into genome coordinates and count features from them;
+  [INDEGRA](https://github.com/Arnaroo/INDEGRA) to measure and
+  correct RNA degradation in direct RNA sequencing, where fractions
+  that degraded unequally would break assumption A1; and
+  [VX](https://github.com/Arnaroo/VX) to view the alignments in a
+  genome or transcriptome browser.
 
 Full build provenance (toolchain, compiler flags, library
 bundling, and verification recipes) accompanies each binary in
@@ -846,7 +904,7 @@ proprietary licence (see *Source code* below).
 
 | Folder | Contents | Licence |
 |---|---|---|
-| [`bin/`](bin/) | Pre-compiled binaries for all three platforms (Linux x86_64 microarchitecture variants and static CLI, macOS arm64 `.dmg` and tarball, Windows x86_64 portable ZIP holding both the graphical and the console executable) plus `SHA256SUMS` | **CC-BY-NC-ND-4.0** |
+| [`bin/`](bin/) | Pre-compiled binaries for all three platforms (Linux x86_64 microarchitecture variants and static CLI, macOS arm64 `.dmg` and tarball, Windows x86_64 installer and portable ZIP, each holding both the graphical and the console executable) plus `SHA256SUMS` | **CC-BY-NC-ND-4.0** |
 | [`resources/`](resources/) | Logo and icons (`logo.svg`, `logo-{64,128,256,512,1024}.png`, `fracfixd-icon.ico`) and the `screenshots/` used by the GUI tour above | **CC-BY-NC-ND-4.0** |
 | [`CHANGELOG.md`](CHANGELOG.md) | User-facing release notes (see also `fracfixd --changelog`) | **CC-BY-4.0** |
 | [`CITATION.cff`](CITATION.cff) | Citation metadata (CFF 1.2.0) | **CC0-1.0** |
@@ -893,9 +951,9 @@ software release you used.
 
 > Cleynen, A. & Shirokikh, N. E. *FracFixD: a native-D rewrite of FracFixR for fast compositional fractional fixup and differential proportion testing.*  Zenodo.  https://doi.org/10.5281/zenodo.20234583
 
-**FracFixD v2.1.1 "Numbat" specifically:**
+**FracFixD v2.1.2 "Numbat" specifically:**
 
-> Cleynen, A. & Shirokikh, N. E. (2026). *Arnaroo/FracFixR: FracFixD v2.1.1 "Numbat".*  Zenodo.  https://doi.org/10.5281/zenodo.22960238
+> Cleynen, A. & Shirokikh, N. E. (2026). *Arnaroo/FracFixR: FracFixD v2.1.2 "Numbat".*  Zenodo.  https://doi.org/10.5281/zenodo.23766595
 
 BibTeX:
 
@@ -919,10 +977,10 @@ BibTeX:
                 fast compositional fractional fixup and
                 differential proportion testing}},
   year      = {2026},
-  version   = {2.1.1},
+  version   = {2.1.2},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.22960238},
-  url       = {https://doi.org/10.5281/zenodo.22960238}
+  doi       = {10.5281/zenodo.23766595},
+  url       = {https://doi.org/10.5281/zenodo.23766595}
 }
 ```
 

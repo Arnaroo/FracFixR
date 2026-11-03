@@ -7,6 +7,60 @@ history.  The entries here are the longer ones.
 
 ---
 
+## v2.1.2 "Numbat" 2026-10-29
+
+Notes on what the estimates mean.  The proportions, the normalised
+counts and the test results are unchanged: v2.1.1 output is
+reproduced exactly outside the items below.
+
+### Additions
+
+- **Interpretation notes.**  After the run summary, `fracfix` prints
+  a short note on what its proportions and weights mean, and
+  `diffprop` one on what its tests mean, pairwise and with
+  `--multi-cond`; `fracfixd demo` prints both, once each.  Each
+  note goes where the summary goes: the console, and the `--log`
+  file when there is one.  The QC report ends with the first note,
+  in a block of its own; the R script of `plot --r-script` carries
+  the second in its header; the graphical interface shows a short
+  form under the summary of each FracFix, DiffProp and Multi-Cond
+  run; and `fracfixd help fracfix` and `help diffprop` gain an
+  "Interpretation" paragraph.  No data table carries a note.
+- **The QC report refits over the training window.**  A fourth
+  block refits every replicate at the run's `--st1` and each upper
+  edge 0.90, 0.95, 0.97, 0.98, 0.99, 0.995 and 0.999, plus the
+  run's own `--st2`, and lists the training rows and the unobserved
+  weight at each.  The refits run the fit's own code, so the row at
+  the run's window repeats the third block's unobserved weight.  An
+  unobserved weight that moves with the edge is not identified by
+  the data.  The block costs one normalisation per edge and is
+  computed only when `--qc-report` is given.  The first three
+  blocks are unchanged.
+- **README: what the estimates mean.**  A new section states the
+  model's three assumptions, what follows where the third fails,
+  and how to read each result.  "Known limitations" points to it
+  first.
+
+### Fixes
+
+- **The plots name the predicted Total.**  The fractions plot
+  labelled its Total panel "sum of pooled input counts", and the R
+  script of `plot --r-script` labelled the same facet "pooled input
+  counts".  Those columns hold the predicted Total, the fit's
+  fitted value.  Both now say "predicted Total (fitted)".
+- **The GUI's Threads field sets the number of threads.**  As
+  `--threads` did before v2.1.1, it sized only the work chunks, and
+  every run took all cores.  A run now uses as many threads as the
+  field asks for, up to the number of cores.
+- **The Windows installer installs the GTK runtime data.**  Since
+  v2.1.0 the installer had left out the `share` and `lib` folders
+  (icons, image loaders, settings schemas): the checks on them ran
+  on the user's machine at install time, where the build's staging
+  folder does not exist, rather than when the installer was built.
+  The portable ZIP was not affected.
+
+---
+
 ## v2.1.1 "Numbat" 2026-09-25
 
 Corrections found while revising the paper that describes FracFixD.
