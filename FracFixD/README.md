@@ -905,15 +905,18 @@ mathematics; they are designed to be co-released.
 ## Source code
 
 The FracFixD D source code is **proprietary and confidential**
-and is held under a separate licence by Biocodecs Group /
-Arnaroo Ribologicals.  It is not distributed via this
-repository.
+and is held under a separate licence by the authors at
+Biocodecs.  It is not distributed via this repository.
 
 The pre-compiled binaries are licensed under
 **CC-BY-NC-ND-4.0** (non-commercial, no-derivatives, with
-attribution).  For commercial licensing, OEM integration,
-white-label deployment, or source-code access:
-[contact@biocodecs.org](mailto:contact@biocodecs.org).
+attribution).
+
+Copyright (C) The authors at Biocodecs
+
+Development of this tool was supported by UWA and CNRS. For commercial use or other licensing opportunities, please contact UWA and CNRS.
+
+Companies can try the tool for non-commercial purposes for 2 weeks, after which the use will default to commercial and licensing must be sought.
 
 The **FracFixR** R package shipped in this same repository
 ([`../CRAN/`](../CRAN/)) is fully open-source under
